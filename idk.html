@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE GUY HUB // မြန်မာလူမှုကွန်ရက်</title>
+    <style>
+        :root {
+            --bg-body: #09090e;
+            --bg-card: #13131f;
+            --bg-input: #1c1c2e;
+            --border: #2d2d44;
+            --accent: #00f0ff;
+            --accent-purple: #a14fff;
+            --text-main: #ffffff;
+            --text-muted: #a0a0c0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Pyidaungsu, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* လော့ဂ်အင်ဝင်ရန် နေရာ */
+        .auth-screen {
+            max-width: 400px;
+            width: 90%;
+            margin: auto;
+            padding: 25px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .auth-screen h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--accent);
+            font-size: 1.8rem;
+        }
+
+        /* ပင်မ Layout */
+        #app-shell {
+            display: none;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+        .logo span { color: var(--accent); }
+
+        .nav-tabs {
+            display: flex;
+            background: var(--bg-body);
+            padding: 5px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .tab-btn {
+            padding: 8px 16px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #000;
+        }
+
+        /* Content ဧရိယာ */
+        .container {
+            max-width: 700px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px 15px;
+            flex-grow: 1;
+        }
+
+        .view-panel { display: none; }
+        .view-panel.active { display: block; }
+
+        /* Form များ */
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-size: 0.9rem; color: var(--text-muted); }
+        
+        .input-box {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 1rem;
+        }
+        .input-box:focus { outline: 2px solid var(--accent); }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--accent);
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .btn:hover { opacity: 0.9; }
+
+        /* ပို့စ်ကတ်များ */
+        .post-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .post-meta { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; }
+        .post-user { color: var(--accent); font-weight: bold; cursor: pointer; }
+        .post-content { font-size: 1.05rem; line-height: 1.5; white-space: pre-wrap; margin-bottom: 12px; }
+        
+        /* ကွန်မန့်စနစ် */
+        .comment-section {
+            border-top: 1px solid var(--border);
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+        .comment-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .comment-list { display: flex; flex-direction: column; gap: 8px; }
+        .comment-item { background: var(--bg-input); padding: 8px 12px; border-radius: 6px; font-size: 0.9rem; }
+
+        /* Chat (Inbox) Layout */
+        .chat-layout {
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            height: 500px;
+            overflow: hidden;
+        }
+        .user-list { border-right: 1px solid var(--border); overflow-y: auto; padding: 10px 0; }
+        .user-item { padding: 10px 15px; cursor: pointer; font-size: 0.95rem; border-bottom: 1px solid rgba(255,255,255,0.02); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .user-item:hover, .user-item.active { background: var(--bg-input); color: var(--accent); }
+        
+        .chat-window { display: flex; flex-direction: column; height: 100%; }
+        .chat-messages { flex-grow: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .msg { max-width: 75%; padding: 10px; border-radius: 8px; font-size: 0.95rem; }
+        .msg.me { background: var(--accent-purple); align-self: flex-end; }
+        .msg.them { background: var(--bg-input); align-self: flex-start; border: 1px solid var(--border); }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            margin-top: auto;
+            background: var(--bg-card);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- အဆင့် ၁ - အကောင့်ဖွင့် / လော့ဂ်အင် -->
+    <div id="auth-view" style="display: flex; flex-grow: 1;">
+        <div class="auth-screen">
+            <h1>THE GUY HUB</h1>
+            <div id="auth-msg" style="color: #ff4a4a; font-size: 0.85rem; margin-bottom: 10px; text-align: center;"></div>
+            <div class="form-group">
+                <label>အသုံးပြုသူအမည် (Username)</label>
+                <input type="text" id="username" class="input-box" placeholder="ဥပမာ - mgmg">
+            </div>
+            <div class="form-group">
+                <label>လျှို့ဝှက်နံပါတ် (Password)</label>
+                <input type="password" id="password" class="input-box" placeholder="••••••••">
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn" style="background:#222; color:#fff; border:1px solid var(--border);" onclick="handleAuth('LOGIN')">ဝင်မည်</button>
+                <button class="btn" onclick="handleAuth('REGISTER')">အကောင့်ဖွင့်မည်</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- အဆင့် ၂ - ပင်မဆိုဒ်တစ်ခုလုံး -->
+    <div id="app-shell">
+        <header>
+            <div class="logo" onclick="switchTab('feed')">THE GUY <span>HUB</span></div>
+            <div class="nav-tabs">
+                <button id="tab-feed" class="tab-btn active" onclick="switchTab('feed')">သတင်းစုစည်းမှု</button>
+                <button id="tab-chat" class="tab-btn" onclick="switchTab('chat')">Inbox မက်ဆေ့ခ်ျ</button>
+            </div>
+            <div style="font-size: 0.9rem;">
+                <span id="user-display" style="color:var(--accent); font-weight:bold;"></span> | 
+                <span style="color:var(--text-muted); cursor:pointer;" onclick="logout()">ထွက်မည်</span>
+            </div>
+        </header>
+
+        <div class="container">
+            
+            <!-- ၁။ သတင်းစုစည်းမှု နှင့် ပို့စ်တင်ရန်နေရာ -->
+            <div id="view-feed" class="view-panel active">
+                <div class="post-card">
+                    <p style="margin-bottom: 10px; font-weight: bold; color: var(--text-muted);">အသစ်တင်ရန်...</p>
+                    <div class="form-group">
+                        <textarea id="post-text" class="input-box" rows="3" placeholder="စိတ်ထဲရှိတာ အကုန်လွတ်လပ်စွာ ရေးသားပြီး မျှဝေလိုက်ပါ..." style="resize:none;"></textarea>
+                    </div>
+                    <button class="btn" style="width:auto; padding: 8px 25px; float:right;" onclick="createPost()">တင်မည်</button>
+                    <div style="clear:both;"></div>
+                </div>
+
+                <div id="feed-target">
+                    <!-- ပို့စ်များ ဤနေရာသို့ ရောက်လာမည် -->
+                </div>
+            </div>
+
+            <!-- ၂။ Chat Inbox စနစ် -->
+            <div id="view-chat" class="view-panel">
+                <div class="chat-layout">
+                    <div class="user-list" id="chat-users-list">
+                        <!-- စကားပြောမည့်သူများစာရင်း -->
+                    </div>
+                    <div class="chat-window">
+                        <div class="chat-messages" id="chat-msg-box">
+                            <!-- မက်ဆေ့ခ်ျများ -->
+                        </div>
+                        <div style="padding: 10px; display: flex; gap: 8px; border-top:1px solid var(--border);">
+                            <input type="text" id="chat-input" class="input-box" placeholder="စာရိုက်ရန်..." onkeydown="if(event.key === 'Enter') sendDirectMessage()">
+                            <button class="btn" style="width: auto; padding: 0 20px;" onclick="sendDirectMessage()">ပို့မည်</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <footer>
+        Created by <strong>no sponsor yet</strong>
+    </footer>
+
+    <script>
+        // ဒေတာသိမ်းဆည်းရန် ယန္တရား (Local Storage)
+        const DataCore = {
+            get: (key, fallback) => JSON.parse(localStorage.getItem('gh_' + key)) || fallback,
+            set: (key, val) => localStorage.setItem('gh_' + key, JSON.stringify(val))
+        };
+
+        // LocalStorage ဒေတာအဟောင်းရှိနေရင် ko_phyu ကို ဖျက်ပြီး reset ချပေးဖို့ တွန်းအားပေးခြင်း
+        if(localStorage.getItem('gh_init') && localStorage.getItem('gh_users') && localStorage.getItem('gh_users').includes('ko_phyu')) {
+            localStorage.clear();
+        }
+
+        // စတင်ချိန်တွင် စမ်းသပ်ရန် ဒေတာအချို့ ထည့်သွင်းပေးခြင်း
+        if(!localStorage.getItem('gh_init')) {
+            DataCore.set('users', {
+                "system": { username: "System", bio: "ဗဟိုထိန်းချုပ်ရေး စနစ်" },
+                "no_sponsor_yet": { username: "no sponsor yet", bio: "Official Account" }
+            });
+            DataCore.set('posts', [
+                { id: "p1", author: "no_sponsor_yet", text: "THE GUY HUB လူမှုကွန်ရက် အသစ်စက်စက်မှ ကြိုဆိုပါတယ်! ဒီမှာ ကြိုက်တာတင် လွတ်လပ်စွာ ပြောနိုင်ဆိုနိုင်ပါတယ်ခင်ဗျာ။", timestamp: Date.now() - 600000 }
+            ]);
+            DataCore.set('comments', [
+                { id: "c1", postId: "p1", author: "system", text: "စနစ် စမ်းသပ်မှု အောင်မြင်ပါသည်။", timestamp: Date.now() }
+            ]);
+            DataCore.set('messages', []);
+            localStorage.setItem('gh_init', 'true');
+        }
+
+        // ယာယီအသုံးပြုမည့် State ကိန်းရှင်များ
+        let APP_STATE = {
+            user: JSON.parse(localStorage.getItem('gh_session')) || null,
+            activeTab: 'feed',
+            activeChatPartner: null
+        };
+
+        // အကောင့်စနစ် ဆောင်ရွက်ချက်များ
+        function handleAuth(type) {
+            const u = document.getElementById('username').value.trim().toLowerCase().replace(/\s+/g, '_');
+            const p = document.getElementById('password').value.trim();
+            const msg = document.getElementById('auth-msg');
+
+            if(!u || !p) {
+                msg.innerText = "အမည်နှင့် လျှို့ဝှက်နံပါတ် ဖြည့်စွက်ပေးပါ။";
+                return;
+            }
+
+            let users = DataCore.get('users', {});
+
+            if(type === 'REGISTER') {
+                if(users[u]) {
+                    msg.innerText = "ဤအသုံးပြုသူအမည် ရှိနှင့်ပြီးသားဖြစ်နေသည်။";
+                    return;
+                }
+                users[u] = { username: u, bio: "The Guy Hub အဖွဲ့ဝင်သစ်" };
+                DataCore.set('users', users);
+            } else {
+                if(!users[u]) {
+                    msg.innerText = "အကောင့်မရှိသေးပါ။ အကောင့်အရင်ဖွင့်ပေးပါ။";
+                    return;
+                }
+            }
+
+            APP_STATE.user = u;
+            localStorage.setItem('gh_session', JSON.stringify(u));
+            startApp();
+        }
+
+        function logout() {
+            APP_STATE.user = null;
+            localStorage.removeItem('gh_session');
+            document.getElementById('app-shell').style.display = 'none';
+            document.getElementById('auth-view').style.display = 'flex';
+        }
+
+        // ပင်မစနစ် စတင်လည်ပတ်ခြင်း
+        function startApp() {
+            document.getElementById('auth-view').style.display = 'none';
+            document.getElementById('app-shell').style.display = 'flex';
+            document.getElementById('user-display').innerText = `@${APP_STATE.user}`;
+            switchTab('feed');
+        }
+
+        // Tab များ အကူးအပြောင်း လုပ်ခြင်း
+        function switchTab(tabName) {
+            APP_STATE.activeTab = tabName;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            document.getElementById(`view-${tabName}`).classList.add('active');
+
+            if(tabName === 'feed') renderFeed();
+            if(tabName === 'chat') renderChat();
+        }
+
+        // ပို့စ်များ ဖော်ပြပေးသည့် စနစ်
+        function renderFeed() {
+            const posts = DataCore.get('posts', []);
+            const target = document.getElementById('feed-target');
+            target.innerHTML = '';
+
+            const sortedPosts = [...posts].sort((a,b) => b.timestamp - a.timestamp);
+
+            sortedPosts.forEach(p => {
+                const comments = DataCore.get('comments', []).filter(c => c.postId === p.id);
+                let commentsHtml = '';
+
+                comments.forEach(c => {
+                    commentsHtml += `
+                        <div class="comment-item">
+                            <span style="color:var(--accent); font-weight:bold;">@${c.author}:</span> ${c.text}
+                        </div>
+                    `;
+                });
+
+                target.innerHTML += `
+                    <div class="post-card">
+                        <div class="post-meta">
+                            တင်သူ: <span class="post-user" onclick="openDirectInbox('${p.author}')">@${p.author}</span> • အချိန်: ${new Date(p.timestamp).toLocaleTimeString()}
+                        </div>
+                        <div class="post-content">${p.text}</div>
+                        
+                        <div class="comment-section">
+                            <div class="comment-list">${commentsHtml}</div>
+                            <div class="comment-box" style="margin-top:10px;">
+                                <input type="text" id="c-in-${p.id}" class="input-box" style="padding:6px; font-size:0.9rem;" placeholder="ကွန်မန့်ရေးရန်...">
+                                <button class="btn" style="width:auto; padding:0 15px;" onclick="addComment('${p.id}')">ပေးမည်</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // ပို့စ်အသစ်တင်ခြင်း
+        function createPost() {
+            const txt = document.getElementById('post-text').value.trim();
+            if(!txt) return;
+
+            let posts = DataCore.get('posts', []);
+            posts.push({
+                id: "p_" + Date.now(),
+                author: APP_STATE.user,
+                text: txt,
+                timestamp: Date.now()
+            });
+
+            DataCore.set('posts', posts);
+            document.getElementById('post-text').value = '';
+            renderFeed();
+        }
+
+        // ကွန်မန့်ပေးခြင်း
+        function addComment(postId) {
+            const input = document.getElementById(`c-in-${postId}`);
+            const txt = input.value.trim();
+            if(!txt) return;
+
+            let comments = DataCore.get('comments', []);
+            comments.push({
+                id: "c_" + Date.now(),
+                postId: postId,
+                author: APP_STATE.user,
+                text: txt,
+                timestamp: Date.now()
+            });
+
+            DataCore.set('comments', comments);
+            input.value = '';
+            renderFeed();
+        }
+
+        // Chat Inbox စနစ် ဖော်ပြခြင်း
+        function renderChat() {
+            const users = DataCore.get('users', {});
+            const userListTarget = document.getElementById('chat-users-list');
+            userListTarget.innerHTML = '';
+
+            Object.keys(users).forEach(u => {
+                if(u === APP_STATE.user) return; 
+                const activeClass = APP_STATE.activeChatPartner === u ? 'active' : '';
+                const cleanName = u.replace(/_/g, ' ');
+                userListTarget.innerHTML += `
+                    <div class="user-item ${activeClass}" onclick="selectChatPartner('${u}')">📬 @${cleanName}</div>
+                `;
+            });
+
+            const msgBox = document.getElementById('chat-msg-box');
+            msgBox.innerHTML = '';
+
+            if(!APP_STATE.activeChatPartner) {
+                msgBox.innerHTML = `<div style="margin:auto; color:var(--text-muted); text-align:center;">စကားပြောရန် ဘယ်ဘက်မှ အသုံးပြုသူတစ်ဦးကို ရွေးချယ်ပါ။</div>`;
+                return;
+            }
+
+            const messages = DataCore.get('messages', []);
+            const conversation = messages.filter(m => 
+                (m.from === APP_STATE.user && m.to === APP_STATE.activeChatPartner) ||
+                (m.from === APP_STATE.activeChatPartner && m.to === APP_STATE.user)
+            );
+
+            conversation.forEach(m => {
+                const side = m.from === APP_STATE.user ? 'me' : 'them';
+                msgBox.innerHTML += `<div class="msg ${side}">${m.text}</div>`;
+            });
+
+            msgBox.scrollTop = msgBox.scrollHeight;
+        }
+
+        // စကားပြောမည့်လူကို ရွေးချယ်ခြင်း
+        function selectChatPartner(uname) {
+            APP_STATE.activeChatPartner = uname;
+            renderChat();
+        }
+
+        // ပို့စ်ပေါ်ကနာမည်ကို နှိပ်လိုက်ရင် တိုက်ရိုက် Chat (Inbox) သို့ ပို့ပေးရန်စနစ်
+        function openDirectInbox(uname) {
+            if(uname === APP_STATE.user) return;
+            APP_STATE.activeChatPartner = uname;
+            switchTab('chat');
+        }
+
+        // Inbox ထဲတွင် မက်ဆေ့ခ်ျ ပို့ခြင်း
+        function sendDirectMessage() {
+            const input = document.getElementById('chat-input');
+            const txt = input.value.trim();
+            if(!txt || !APP_STATE.activeChatPartner) return;
+
+            let messages = DataCore.get('messages', []);
+            messages.push({
+                from: APP_STATE.user,
+                to: APP_STATE.activeChatPartner,
+                text: txt,
+                timestamp: Date.now()
+            });
+
+            DataCore.set('messages', messages);
+            input.value = '';
+            renderChat();
+        }
+
+        // စာမျက်နှာစတင်ပွင့်ချိန်တွင် လုပ်ဆောင်ချက်စစ်ဆေးခြင်း
+        window.onload = () => {
+            if(APP_STATE.user) {
+                startApp();
+            }
+        };
+    </script>
+</body>
+</html>
